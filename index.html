@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>โปรแกรมคำนวณภาษีเงินได้บุคคลธรรมดา 2568</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --green-main: #16a34a;
+      --green-soft: #dcfce7;
+      --green-dark: #166534;
+      --bg: #f3f4f6;
+      --card-bg: #ffffff;
+      --border-soft: #e5e7eb;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --shadow-soft: 0 18px 40px rgba(15, 118, 110, 0.12);
+      --radius-lg: 18px;
+      --radius-xl: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top left, #bbf7d0, #f3f4f6 40%, #e5e7eb 90%);
+      color: var(--text-main);
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: clamp(12px, 2vw, 18px) 16px 8px;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-circle {
+      width: clamp(38px, 5vw, 44px);
+      height: clamp(38px, 5vw, 44px);
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--green-main), #22c55e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 25px rgba(22, 163, 74, 0.5);
+      color: white;
+      font-weight: 700;
+      font-size: clamp(18px, 2.3vw, 20px);
+      flex-shrink: 0;
+    }
+
+    .header-text h1 {
+      margin: 0;
+      font-size: clamp(17px, 2.4vw, 20px);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .header-text p {
+      margin: 2px 0 0;
+      font-size: clamp(11px, 1.6vw, 13px);
+      color: var(--text-muted);
+    }
+
+    main {
+      flex: 1;
+      padding: 0 12px 24px;
+    }
+
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto 10px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1.2fr);
+      gap: clamp(14px, 2vw, 20px);
+      align-items: flex-start;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      padding: clamp(14px, 2vw, 18px);
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(22, 163, 74, 0.08);
+      backdrop-filter: blur(6px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: clamp(14px, 1.8vw, 15px);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+    }
+
+    .badge-soft {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #ecfeff;
+      color: #0f766e;
+      border: 1px solid #ccfbf1;
+      white-space: nowrap;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    @media (max-width: 780px) {
+      .input-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 13px;
+    }
+
+    .field label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e5f9f3;
+      color: #047857;
+    }
+
+    .field small {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    input[type="number"],
+    select {
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+      background: #f9fafb;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease,
+        background 0.15s ease, transform 0.08s ease;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]:hover,
+    select:hover {
+      background: #ffffff;
+      border-color: rgba(22, 163, 74, 0.55);
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--green-main);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.4);
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 14px 2px 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-label::before {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--green-main);
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      margin-top: 14px;
+      padding: 11px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--green-main), #22c55e);
+      color: white;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 14px 30px rgba(22, 163, 74, 0.45);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+      box-shadow: 0 18px 35px rgba(22, 163, 74, 0.55);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 10px 22px rgba(22, 163, 74, 0.4);
+    }
+
+    .btn-primary span.icon {
+      font-size: 15px;
+    }
+
+    .summary-card {
+      position: sticky;
+      top: 12px;
+    }
+
+    @media (max-width: 980px) {
+      .summary-card {
+        position: static;
+      }
+    }
+
+    .summary-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .summary-pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .summary-pill strong {
+      font-weight: 700;
+    }
+
+    .summary-main {
+      margin-top: 6px;
+      padding: 12px 10px;
+      border-radius: 16px;
+      background: radial-gradient(circle at top left, #bbf7d0, #ecfdf5 55%, #e5e7eb);
+      border: 1px solid rgba(22, 163, 74, 0.2);
+    }
+
+    .summary-main-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--green-dark);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .summary-main-value {
+      font-size: clamp(22px, 3vw, 26px);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .summary-main-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .summary-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .summary-item {
+      padding: 8px 9px;
+      border-radius: 14px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      font-size: 11px;
+    }
+
+    .summary-item-label {
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .summary-item-value {
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .summary-footer {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dot-list {
+      list-style: none;
+      padding-left: 0;
+      margin: 6px 0 0;
+    }
+
+    .dot-list li {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .dot-list li::before {
+      content: "•";
+      color: var(--green-dark);
+      margin-top: 1px;
+    }
+
+    .tag-neutral {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .tax-band {
+      margin-top: 10px;
+      border-top: 1px dashed #d1d5db;
+      padding-top: 8px;
+      font-size: 11px;
+    }
+
+    .tax-band span {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      margin-right: 4px;
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 8px 12px 16px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .brand-credit {
+      margin-top: 4px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--green-dark);
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <div class="header-inner">
+      <div class="logo-circle">T</div>
+      <div class="header-text">
+        <h1>โปรแกรมคำนวณภาษีเงินได้บุคคลธรรมดา 2568</h1>
+        <p>วางแผนภาษีให้คุ้มสิทธิ &mdash; โทนเขียว-ขาวสบายตา รองรับทุกขนาดหน้าจอ</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="layout">
+      <!-- LEFT: FORM -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">
+            ข้อมูลผู้มีเงินได้
+            <span class="card-title-pill">Input</span>
+          </div>
+          <span class="badge-soft">คำนวณเบื้องต้น &mdash; ไม่ใช่ข้อมูลยื่นจริง</span>
+        </div>
+
+        <div class="section-label">1. รายได้ทั้งปี &amp; สถานภาพ</div>
+        <div class="input-grid">
+          <div class="field">
+            <label>💰 รายได้ทั้งปี (บาท)</label>
+            <input id="income" type="number" min="0" placeholder="เช่น 900000" />
+            <small>รวมเงินเดือน โบนัส และรายได้อื่นที่ต้องเสียภาษีก่อนหักค่าใช้จ่าย</small>
+          </div>
+          <div class="field">
+            <label>📋 สถานภาพสมรส</label>
+            <select id="marital">
+              <option value="โสด">โสด</option>
+              <option value="สมรส (คู่สมรสไม่มีรายได้)">สมรส (คู่สมรสไม่มีรายได้)</option>
+              <option value="สมรส (คู่สมรสมีรายได้)">สมรส (คู่สมรสมีรายได้)</option>
+            </select>
+            <small>ใช้เกณฑ์ค่าลดหย่อนคู่สมรสตามสถานะนี้</small>
+          </div>
+        </div>
+
+        <div class="section-label">2. ครอบครัว</div>
+        <div class="input-grid">
+          <div class="field">
+            <label>👶 จำนวนบุตร (คน)</label>
+            <input id="children" type="number" min="0" placeholder="0" />
+            <small>โปรแกรมนี้คิด 30,000 บาท/คน เพื่อความง่าย</small>
+          </div>
+          <div class="field">
+            <label>🤰 ค่าฝากครรภ์และค่าคลอดบุตร</label>
+            <input id="maternity" type="number" min="0" placeholder="0" />
+            <small>ตามที่จ่ายจริง แต่ไม่เกิน 60,000 บาท/ครรภ์</small>
+          </div>
+          <div class="field">
+            <label>👵 บิดา-มารดาที่อุปการะ (คน)</label>
+            <input id="parents" type="number" min="0" max="4" placeholder="0" />
+            <small>คนละ 30,000 บาท (ตามเงื่อนไขอายุ/รายได้)</small>
+          </div>
+          <div class="field">
+            <label>♿ ผู้พิการ/ทุพพลภาพที่อุปการะ (คน)</label>
+            <input id="disabled" type="number" min="0" placeholder="0" />
+            <small>คนละ 60,000 บาท ตามแบบ ล.ย.04</small>
+          </div>
+        </div>
+
+        <div class="section-label">3. ประกัน &amp; บ้าน</div>
+        <div class="input-grid">
+          <div class="field">
+            <label>🛡️ เบี้ยประกันชีวิต (สัญญาหลัก)</label>
+            <input id="life" type="number" min="0" placeholder="0" />
+            <small>ตามที่จ่ายจริง แต่เมื่อรวมสุขภาพตนเองต้องไม่เกิน 100,000</small>
+          </div>
+          <div class="field">
+            <label>🏥 เบี้ยประกันสุขภาพตนเอง</label>
+            <input id="healthSelf" type="number" min="0" placeholder="0" />
+            <small>ไม่เกิน 25,000 และรวมกับประกันชีวิตไม่เกิน 100,000</small>
+          </div>
+          <div class="field">
+            <label>🏥 เบี้ยประกันสุขภาพบิดามารดา</label>
+            <input id="healthParents" type="number" min="0" placeholder="0" />
+            <small>รวมกันไม่เกิน 15,000 บาท</small>
+          </div>
+          <div class="field">
+            <label>🏡 ดอกเบี้ยกู้ซื้อ/สร้าง/เช่าซื้อบ้าน</label>
+            <input id="homeInterest" type="number" min="0" placeholder="0" />
+            <small>ตามที่จ่ายจริง แต่ไม่เกิน 100,000 บาท</small>
+          </div>
+        </div>
+
+        <div class="section-label">4. ออมเพื่อเกษียณ &amp; การลงทุน</div>
+        <div class="input-grid">
+          <div class="field">
+            <label>👴 ประกันชีวิตแบบบำนาญ</label>
+            <input id="pensionLife" type="number" min="0" placeholder="0" />
+            <small>ไม่เกิน 15% รายได้ และไม่เกิน 200,000 (นับในเพดาน 500,000)</small>
+          </div>
+          <div class="field">
+            <label>💼 เงินสะสมกองทุนสำรองเลี้ยงชีพ (PVD)</label>
+            <input id="pvd" type="number" min="0" placeholder="0" />
+            <small>ไม่เกิน 15% ค่าจ้าง และไม่เกิน 500,000 (นับในเพดาน 500,000)</small>
+          </div>
+          <div class="field">
+            <label>📗 กองทุนรวมเพื่อการเลี้ยงชีพ (RMF)</label>
+            <input id="rmf" type="number" min="0" placeholder="0" />
+            <small>ไม่เกิน 30% รายได้ และไม่เกิน 500,000 (เพดานรวม 500,000)</small>
+          </div>
+          <div class="field">
+            <label>🌱 กองทุน Thai ESG / ESGX</label>
+            <input id="thaiESG" type="number" min="0" placeholder="0" />
+            <small>ไม่เกิน 30% รายได้ และไม่เกิน 300,000 (เพดานแยก)</small>
+          </div>
+        </div>
+
+        <div class="section-label">5. ประกันสังคม &amp; เงินบริจาค</div>
+        <div class="input-grid">
+          <div class="field">
+            <label>🏛️ เงินสมทบประกันสังคม</label>
+            <input id="social" type="number" min="0" placeholder="0" />
+            <small>ตามที่จ่ายจริง แต่โปรแกรมจำกัด 9,000 บาท/ปี</small>
+          </div>
+          <div class="field">
+            <label>🎁 เงินบริจาคที่ใช้สิทธิลดหย่อน</label>
+            <input id="donation" type="number" min="0" placeholder="0" />
+            <small>รวมบริจาคทั่วไป 1 เท่า / 2 เท่า / พรรคการเมือง (เพดาน 10%)</small>
+          </div>
+        </div>
+
+        <button id="calcBtn" class="btn-primary">
+          <span class="icon">📥</span>
+          <span>คำนวณภาษี</span>
+        </button>
+        <p class="muted" style="margin-top:8px;">
+          * โปรแกรมนี้ใช้เพื่อวางแผนภาษีเบื้องต้นเท่านั้น ควรตรวจสอบเกณฑ์ล่าสุดจากกรมสรรพากรก่อนยื่นจริง
+        </p>
+      </section>
+
+      <!-- RIGHT: SUMMARY -->
+      <aside class="card summary-card">
+        <div class="card-header">
+          <div class="card-title">
+            สรุปผลคำนวณภาษี
+            <span class="card-title-pill">Result</span>
+          </div>
+          <span class="tag-neutral">Tax Year 2568</span>
+        </div>
+
+        <div class="summary-pill-row">
+          <div class="summary-pill">
+            รายได้ทั้งปี <strong id="sum-income">0</strong> บาท
+          </div>
+          <div class="summary-pill">
+            เงินได้สุทธิ <strong id="sum-taxable">0</strong> บาท
+          </div>
+        </div>
+
+        <div class="summary-main">
+          <div class="summary-main-label">ภาษีประมาณการ</div>
+          <div class="summary-main-value" id="sum-tax">0 บาท</div>
+          <div class="summary-main-sub" id="sum-message">
+            กรอกข้อมูลด้านซ้าย แล้วกด "คำนวณภาษี" เพื่อดูผลลัพธ์
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-item">
+            <div class="summary-item-label">ค่าใช้จ่ายเงินเดือน (50% ไม่เกิน 100,000)</div>
+            <div class="summary-item-value" id="sum-expense">0</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-item-label">รวมค่าลดหย่อน (ไม่รวมบริจาค)</div>
+            <div class="summary-item-value" id="sum-deduction">0</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-item-label">เงินบริจาคใช้สิทธิได้</div>
+            <div class="summary-item-value" id="sum-donation">0</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-item-label">ฐานภาษีก่อนบริจาค</div>
+            <div class="summary-item-value" id="sum-base-before-donation">0</div>
+          </div>
+        </div>
+
+        <div class="tax-band">
+          <div class="summary-item-label" style="margin-bottom:4px;">ช่วงอัตราภาษี 2568 ที่ใช้จริง</div>
+          <div id="taxBandsUsed">
+            <span>0% : 0 – 150,000</span>
+          </div>
+        </div>
+
+        <div class="summary-footer">
+          <div>📌 หมายเหตุ</div>
+          <ul class="dot-list">
+            <li>โปรแกรมนี้สมมติว่าเป็นเงินได้ประเภทเงินเดือน (หักค่าใช้จ่ายเหมารวม 50% ไม่เกิน 100,000)</li>
+            <li>สิทธิกลุ่มออมเพื่อเกษียณคำนึงถึงเพดานรวม 500,000 บาท และ 30% ของเงินได้</li>
+            <li>Thai ESG / ESGX ใช้เพดานแยก 300,000 บาท และ 30% ของเงินได้</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div>โปรแกรมคำนวณภาษี 2568 &mdash; UI โทนเขียว-ขาว ทันสมัย รองรับ Desktop / Tablet / Mobile</div>
+    <div class="brand-credit">By ชมมันนี่มา</div>
+  </footer>
+</div>
+
+<script>
+  function getNumber(id) {
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    const v = parseFloat((el.value || "0").toString().replace(/,/g, ""));
+    return isNaN(v) ? 0 : v;
+  }
+
+  const fmt = new Intl.NumberFormat("th-TH", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  });
+
+  function formatCurrency(num) {
+    return fmt.format(Math.round(num));
+  }
+
+  function calcProgressiveTax(taxable) {
+    let t = 0;
+    let remain = taxable;
+
+    if (remain <= 150000) return 0;
+    remain -= 150000;
+
+    if (remain <= 150000) return t + remain * 0.05;
+    t += 150000 * 0.05;
+    remain -= 150000;
+
+    if (remain <= 200000) return t + remain * 0.10;
+    t += 200000 * 0.10;
+    remain -= 200000;
+
+    if (remain <= 250000) return t + remain * 0.15;
+    t += 250000 * 0.15;
+    remain -= 250000;
+
+    if (remain <= 250000) return t + remain * 0.20;
+    t += 250000 * 0.20;
+    remain -= 250000;
+
+    if (remain <= 1000000) return t + remain * 0.25;
+    t += 1000000 * 0.25;
+    remain -= 1000000;
+
+    if (remain <= 3000000) return t + remain * 0.30;
+    t += 3000000 * 0.30;
+    remain -= 3000000;
+
+    return t + remain * 0.35;
+  }
+
+  function getTaxBandSummary(taxable) {
+    if (taxable <= 150000) return "0% : 0 – 150,000";
+    if (taxable <= 300000) return "5% : 150,001 – 300,000";
+    if (taxable <= 500000) return "10% : 300,001 – 500,000";
+    if (taxable <= 750000) return "15% : 500,001 – 750,000";
+    if (taxable <= 1000000) return "20% : 750,001 – 1,000,000";
+    if (taxable <= 2000000) return "25% : 1,000,001 – 2,000,000";
+    if (taxable <= 5000000) return "30% : 2,000,001 – 5,000,000";
+    return "35% : 5,000,001 ขึ้นไป";
+  }
+
+  function calculateTax() {
+    const income = getNumber("income");
+    const marital = document.getElementById("marital").value;
+    const children = getNumber("children");
+    const maternity = getNumber("maternity");
+    const parents = getNumber("parents");
+    const disabled = getNumber("disabled");
+    const life = getNumber("life");
+    const healthSelf = getNumber("healthSelf");
+    const healthParents = getNumber("healthParents");
+    const homeInterest = getNumber("homeInterest");
+    const pensionLife = getNumber("pensionLife");
+    const pvd = getNumber("pvd");
+    const rmf = getNumber("rmf");
+    const thaiESG = getNumber("thaiESG");
+    const social = getNumber("social");
+    const donation = getNumber("donation");
+
+    const expense = Math.min(income * 0.5, 100000);
+    const incomeAfterExpense = Math.max(0, income - expense);
+
+    const personal = income > 0 ? 60000 : 0;
+    const spouse =
+      marital === "สมรส (คู่สมรสไม่มีรายได้)" ? 60000 : 0;
+    const childDeduction = children * 30000;
+    const maternityDeduction = Math.min(maternity, 60000);
+    const parentDeduction = parents * 30000;
+    const disabledDeduction = disabled * 60000;
+
+    const healthSelfAllow = Math.min(healthSelf, 25000);
+    const lifeRemainingCap = Math.max(0, 100000 - healthSelfAllow);
+    const lifeAllow = Math.min(life, lifeRemainingCap);
+    const healthParentsAllow = Math.min(healthParents, 15000);
+    const homeInterestAllow = Math.min(homeInterest, 100000);
+
+    const pensionLifeRaw = Math.min(pensionLife, income * 0.15, 200000);
+    const pvdRaw = Math.min(pvd, income * 0.15, 500000);
+    const rmfRaw = Math.min(rmf, income * 0.30, 500000);
+
+    const retireGroup = Math.min(
+      pensionLifeRaw + pvdRaw + rmfRaw,
+      500000,
+      income * 0.30
+    );
+
+    const thaiESGAllow = Math.min(thaiESG, 300000, income * 0.30);
+    const socialAllow = Math.min(social, 9000);
+
+    const deductionBeforeDonation =
+      personal +
+      spouse +
+      childDeduction +
+      maternityDeduction +
+      parentDeduction +
+      disabledDeduction +
+      healthSelfAllow +
+      lifeAllow +
+      healthParentsAllow +
+      homeInterestAllow +
+      retireGroup +
+      thaiESGAllow +
+      socialAllow;
+
+    const baseBeforeDonation = incomeAfterExpense - deductionBeforeDonation;
+
+    const donationAllow =
+      baseBeforeDonation <= 0
+        ? 0
+        : Math.min(donation, baseBeforeDonation * 0.1);
+
+    const totalDeduction = deductionBeforeDonation + donationAllow;
+    const taxableIncome = Math.max(0, incomeAfterExpense - totalDeduction);
+    const tax = calcProgressiveTax(taxableIncome);
+
+    document.getElementById("sum-income").textContent =
+      formatCurrency(income);
+    document.getElementById("sum-taxable").textContent =
+      formatCurrency(taxableIncome);
+    document.getElementById("sum-tax").textContent =
+      formatCurrency(tax) + " บาท";
+
+    document.getElementById("sum-expense").textContent =
+      formatCurrency(expense) + " บาท";
+    document.getElementById("sum-deduction").textContent =
+      formatCurrency(deductionBeforeDonation) + " บาท";
+    document.getElementById("sum-donation").textContent =
+      formatCurrency(donationAllow) + " บาท";
+    document.getElementById("sum-base-before-donation").textContent =
+      formatCurrency(baseBeforeDonation) + " บาท";
+
+    const bandsDiv = document.getElementById("taxBandsUsed");
+    bandsDiv.innerHTML =
+      '<span>' + getTaxBandSummary(taxableIncome) + "</span>";
+
+    const msgEl = document.getElementById("sum-message");
+    if (income <= 0) {
+      msgEl.textContent =
+        "ยังไม่กรอกรายได้ทั้งปี หรือรายได้เป็น 0 บาท กรุณากรอกข้อมูลเพื่อเริ่มคำนวณ";
+    } else if (taxableIncome === 0) {
+      msgEl.textContent =
+        "หลังใช้สิทธิลดหย่อนแล้ว เงินได้สุทธิเข้าช่วงยกเว้นภาษี (0 บาท)";
+    } else {
+      msgEl.textContent =
+        "ผลลัพธ์นี้เป็นการประมาณการเบื้องต้น ไม่คิดเครดิตภาษีหัก ณ ที่จ่าย";
+    }
+  }
+
+  document.getElementById("calcBtn").addEventListener("click", function () {
+    calculateTax();
+  });
+
+  const inputs = document.querySelectorAll(
+    "input[type='number'], select"
+  );
+  inputs.forEach((el) => {
+    el.addEventListener("input", calculateTax);
+    el.addEventListener("change", calculateTax);
+  });
+</script>
+</body>
+</html>
